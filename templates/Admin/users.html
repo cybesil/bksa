@@ -6,145 +6,119 @@
     .filter-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
     .filter-bar input, .filter-bar select { padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px; background: var(--surface-color); color: var(--text-primary); }
 
-    /* Desktop default for actions */
-    .actions-wrapper {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
+    .actions-wrapper { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Pending request badge */
+    .pending-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: #fff7ed; color: #c2410c;
+        padding: 3px 9px; border-radius: 20px;
+        font-size: 0.75rem; font-weight: 600;
+        border: 1px solid #fed7aa;
+        cursor: pointer; transition: all 0.2s ease;
+        margin-top: 6px;
     }
+    .pending-badge:hover { background: #ffedd5; border-color: #fdba74; }
 
     /* Pagination */
     .pagination-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1rem 1.5rem;
-        border-top: 1px solid var(--border-color);
-        background: var(--surface-color);
-        border-radius: 0 0 8px 8px;
-        flex-wrap: wrap;
-        gap: 1rem;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1rem 1.5rem; border-top: 1px solid var(--border-color);
+        background: var(--surface-color); border-radius: 0 0 8px 8px;
+        flex-wrap: wrap; gap: 1rem;
     }
-
-    .pagination-info {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-    }
-
-    .pagination-controls {
-        display: flex;
-        gap: 6px;
-        align-items: center;
-    }
-
+    .pagination-info { font-size: 0.85rem; color: var(--text-secondary); }
+    .pagination-controls { display: flex; gap: 6px; align-items: center; }
     .page-btn {
-        padding: 0.35rem 0.75rem;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background: var(--surface-color);
-        color: var(--text-primary);
-        font-size: 0.85rem;
-        cursor: pointer;
-        text-decoration: none;
-        transition: var(--transition);
+        padding: 0.35rem 0.75rem; border: 1px solid var(--border-color);
+        border-radius: 4px; background: var(--surface-color);
+        color: var(--text-primary); font-size: 0.85rem;
+        cursor: pointer; text-decoration: none; transition: var(--transition);
     }
+    .page-btn:hover { background: var(--brand-primary); color: white; border-color: var(--brand-primary); }
+    .page-btn.active { background: var(--brand-primary); color: white; border-color: var(--brand-primary); font-weight: 600; }
+    .page-btn.disabled { opacity: 0.4; pointer-events: none; cursor: not-allowed; }
 
-    .page-btn:hover {
-        background: var(--brand-primary);
-        color: white;
-        border-color: var(--brand-primary);
+    /* Card request modal */
+    .cr-modal-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+        display: none; align-items: center; justify-content: center;
+        z-index: 1000; padding: 1rem;
     }
-
-    .page-btn.active {
-        background: var(--brand-primary);
-        color: white;
-        border-color: var(--brand-primary);
-        font-weight: 600;
+    .cr-modal-overlay.open { display: flex; }
+    .cr-modal {
+        background: var(--surface-color, #fff); width: 100%; max-width: 500px;
+        border-radius: 12px; padding: 1.5rem; max-height: 90vh; overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.25);
     }
-
-    .page-btn.disabled {
-        opacity: 0.4;
-        pointer-events: none;
-        cursor: not-allowed;
+    .cr-modal h3 { margin-bottom: 1rem; }
+    .cr-row {
+        display: flex; justify-content: space-between;
+        padding: 0.6rem 0; font-size: 0.9rem;
+        border-bottom: 1px solid var(--border-color);
     }
+    .cr-row:last-of-type { border-bottom: none; }
+    .cr-label { color: var(--text-secondary); }
+    .cr-value { font-weight: 500; text-align: right; max-width: 60%; word-break: break-word; }
+    .cr-status-badge {
+        font-size: 0.75rem; font-weight: 600;
+        padding: 0.2rem 0.7rem; border-radius: 20px;
+        background: #fff7ed; color: #c2410c;
+    }
+    .cr-actions {
+        display: flex; gap: 10px; margin-top: 1.5rem;
+        justify-content: flex-end; flex-wrap: wrap;
+    }
+    .cr-btn-approve {
+        background: var(--success, #059669); color: white;
+        padding: 0.5rem 1rem; border: none; border-radius: 6px;
+        cursor: pointer; font-size: 0.85rem; font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    .cr-btn-approve:hover { filter: brightness(0.9); }
+    .cr-btn-approve:disabled { opacity: 0.6; cursor: not-allowed; }
+    .cr-btn-delete {
+        background: var(--danger, #dc2626); color: white;
+        padding: 0.5rem 1rem; border: none; border-radius: 6px;
+        cursor: pointer; font-size: 0.85rem; font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    .cr-btn-delete:hover { filter: brightness(0.9); }
+    .cr-btn-delete:disabled { opacity: 0.6; cursor: not-allowed; }
+    .cr-btn-cancel {
+        background: transparent; color: var(--text-secondary);
+        padding: 0.5rem 1rem; border: 1px solid var(--border-color);
+        border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+    }
+    .cr-btn-cancel:hover { background: rgba(0,0,0,0.03); }
 
-    /* Mobile Responsive Table Mechanics */
+    /* Mobile Responsive */
     @media (max-width: 768px) {
-        .responsive-table table,
-        .responsive-table thead,
-        .responsive-table tbody,
-        .responsive-table th,
-        .responsive-table td,
+        .responsive-table table, .responsive-table thead, .responsive-table tbody,
+        .responsive-table th, .responsive-table td, .responsive-table tr { display: block; }
+        .responsive-table thead tr { position: absolute; top: -9999px; left: -9999px; }
         .responsive-table tr {
-            display: block;
+            border: 1px solid var(--border-color); border-radius: 8px;
+            margin-bottom: 1.5rem; background: var(--surface-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02); overflow: hidden;
         }
-
-        .responsive-table thead tr {
-            position: absolute;
-            top: -9999px;
-            left: -9999px;
-        }
-
-        .responsive-table tr {
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            background: var(--surface-color);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            overflow: hidden;
-        }
-
         .responsive-table td {
-            border: none;
-            border-bottom: 1px dashed var(--border-color);
-            position: relative;
-            padding: 1rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-align: right;
+            border: none; border-bottom: 1px dashed var(--border-color);
+            position: relative; padding: 1rem 1.5rem;
+            display: flex; justify-content: space-between;
+            align-items: center; text-align: right;
         }
-
-        .responsive-table td:last-child {
-            border-bottom: 0;
-            padding-bottom: 1.5rem;
-        }
-
+        .responsive-table td:last-child { border-bottom: 0; padding-bottom: 1.5rem; }
         .responsive-table td::before {
-            content: attr(data-label);
-            font-weight: 500;
-            color: var(--text-secondary);
-            text-align: left;
-            margin-right: 1rem;
-            flex-shrink: 0;
+            content: attr(data-label); font-weight: 500;
+            color: var(--text-secondary); text-align: left;
+            margin-right: 1rem; flex-shrink: 0;
         }
-
-        .responsive-table td.actions-cell {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .responsive-table td.actions-cell::before {
-            margin-bottom: 1rem;
-        }
-
-        .actions-wrapper {
-            width: 100%;
-            justify-content: space-between;
-            flex-wrap: wrap;
-        }
-
-        .actions-wrapper .btn {
-            flex: 1;
-            text-align: center;
-            min-width: 30%;
-        }
-
-        .pagination-wrapper {
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
+        .responsive-table td.actions-cell { flex-direction: column; align-items: flex-start; }
+        .responsive-table td.actions-cell::before { margin-bottom: 1rem; }
+        .actions-wrapper { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+        .actions-wrapper .btn { flex: 1; text-align: center; min-width: 30%; }
+        .pagination-wrapper { flex-direction: column; align-items: center; text-align: center; }
     }
 </style>
 
@@ -172,7 +146,7 @@
             </thead>
             <tbody>
                 {% for client in users %}
-                <tr style="border-bottom: 1px solid var(--border-color);">
+                <tr style="border-bottom: 1px solid var(--border-color);" data-user-row="{{ client.user.id }}">
                     <td data-label="User" style="padding: 1rem 1.5rem;">
                         <div>
                             {% if client.user.is_active %}
@@ -184,6 +158,21 @@
                                     <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ client.user.email }}</span>
                                 </div>
                             {% endif %}
+
+                            {% if client.pending_card_request %}
+                                <button type="button"
+                                        class="pending-badge"
+                                        data-request-id="{{ client.pending_card_request.id }}"
+                                        data-username="{{ client.user.username }}"
+                                        data-fullname="{{ client.pending_card_request.full_name }}"
+                                        data-cardtype="{{ client.pending_card_request.get_card_type_display }}"
+                                        data-phone="{{ client.pending_card_request.phone }}"
+                                        data-address="{{ client.pending_card_request.address }}"
+                                        data-reason="{{ client.pending_card_request.reason }}"
+                                        data-submitted="{{ client.pending_card_request.created_at|date:'M d, Y - h:i A' }}">
+                                    <i class="fa-solid fa-id-card"></i> Card request pending
+                                </button>
+                                {% endif %}
                         </div>
                     </td>
 
@@ -210,22 +199,12 @@
                             <a href="{% url 'app:change_balance' client.id %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
                                 <i class="fa-solid fa-coins"></i> Balance
                             </a>
-
                             {% if client.user.is_active %}
-                                <a href="{% url 'app:ban_user' client.user.id %}"
-                                   class="btn"
-                                   style="background: var(--warning); color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;"
-                                   onclick="return confirm('Ban {{ client.user.username }}?');">Ban</a>
+                                <a href="{% url 'app:ban_user' client.user.id %}" class="btn" style="background: var(--warning); color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="return confirm('Ban {{ client.user.username }}?');">Ban</a>
                             {% else %}
-                                <a href="{% url 'app:unban_user' client.user.id %}"
-                                   class="btn btn-primary"
-                                   style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Unban</a>
+                                <a href="{% url 'app:unban_user' client.user.id %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Unban</a>
                             {% endif %}
-
-                            <a href="{% url 'app:delete_user' client.user.id %}"
-                               class="btn"
-                               style="background: var(--danger); color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;"
-                               onclick="return confirm('Are you sure you want to permanently delete {{ client.user.username }}?');">
+                            <a href="{% url 'app:delete_user' client.user.id %}" class="btn" style="background: var(--danger); color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="return confirm('Are you sure you want to permanently delete {{ client.user.username }}?');">
                                 <i class="fa-solid fa-trash"></i>
                             </a>
                         </div>
@@ -239,7 +218,6 @@
             </tbody>
         </table>
 
-        <!-- Pagination -->
         <div class="pagination-wrapper">
             <div class="pagination-info">
                 Showing {{ users.start_index }}–{{ users.end_index }} of {{ users.paginator.count }} users
@@ -252,7 +230,6 @@
                     <span class="page-btn disabled">«</span>
                     <span class="page-btn disabled">‹</span>
                 {% endif %}
-
                 {% for num in users.paginator.page_range %}
                     {% if users.number == num %}
                         <span class="page-btn active">{{ num }}</span>
@@ -260,7 +237,6 @@
                         <a href="?page={{ num }}" class="page-btn">{{ num }}</a>
                     {% endif %}
                 {% endfor %}
-
                 {% if users.has_next %}
                     <a href="?page={{ users.next_page_number }}" class="page-btn">›</a>
                     <a href="?page={{ users.paginator.num_pages }}" class="page-btn">»</a>
@@ -273,18 +249,211 @@
     </div>
 </main>
 
+<!-- Card Request Modal -->
+<div class="cr-modal-overlay" id="cr-modal">
+    <div class="cr-modal">
+        <h3>Card Request</h3>
+
+        <div class="cr-row">
+            <span class="cr-label">User</span>
+            <span class="cr-value" id="cr-username">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Name on card</span>
+            <span class="cr-value" id="cr-fullname">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Card type</span>
+            <span class="cr-value" id="cr-cardtype">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Phone</span>
+            <span class="cr-value" id="cr-phone">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Address</span>
+            <span class="cr-value" id="cr-address">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Reason</span>
+            <span class="cr-value" id="cr-reason">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Submitted</span>
+            <span class="cr-value" id="cr-submitted">—</span>
+        </div>
+        <div class="cr-row">
+            <span class="cr-label">Status</span>
+            <span class="cr-status-badge">Pending</span>
+        </div>
+
+        <div class="cr-actions">
+            <button type="button" class="cr-btn-cancel" id="cr-close">Cancel</button>
+            <button type="button" class="cr-btn-delete" id="cr-delete">
+                <i class="fa-solid fa-trash"></i> Delete
+            </button>
+            <button type="button" class="cr-btn-approve" id="cr-approve">
+                <i class="fa-solid fa-check"></i> Approve
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
-    function searchUsers(query) {
+// Simple get_item filter substitute — Django templates lack dict lookup by variable key
+// We inject the pending request data as data-attributes directly on the badge button,
+// so no filter is needed at JS level.
+(function () {
+    const modal        = document.getElementById('cr-modal');
+    const closeBtn     = document.getElementById('cr-close');
+    const approveBtn   = document.getElementById('cr-approve');
+    const deleteBtn    = document.getElementById('cr-delete');
+
+    let currentRequestId = null;
+    let currentBadge = null;
+
+    function openModal(badge) {
+        currentRequestId = badge.dataset.requestId;
+        currentBadge = badge;
+
+        document.getElementById('cr-username').textContent  = badge.dataset.username || '—';
+        document.getElementById('cr-fullname').textContent  = badge.dataset.fullname || '—';
+        document.getElementById('cr-cardtype').textContent  = badge.dataset.cardtype || '—';
+        document.getElementById('cr-phone').textContent     = badge.dataset.phone || '—';
+        document.getElementById('cr-address').textContent   = badge.dataset.address || '—';
+        document.getElementById('cr-reason').textContent    = badge.dataset.reason || '—';
+        document.getElementById('cr-submitted').textContent = badge.dataset.submitted || '—';
+
+        approveBtn.disabled = false;
+        deleteBtn.disabled  = false;
+        approveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Approve';
+        deleteBtn.innerHTML  = '<i class="fa-solid fa-trash"></i> Delete';
+
+        modal.classList.add('open');
+    }
+
+    function closeModal() {
+        modal.classList.remove('open');
+        currentRequestId = null;
+        currentBadge = null;
+    }
+
+    // Bind badge clicks
+    document.querySelectorAll('.pending-badge').forEach(function (badge) {
+        badge.addEventListener('click', function () { openModal(badge); });
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+    });
+
+    // Approve
+    approveBtn.addEventListener('click', async function () {
+        if (!currentRequestId) return;
+        if (!confirm('Approve this card request? The user will be emailed.')) return;
+
+        approveBtn.disabled = true;
+        deleteBtn.disabled  = true;
+        approveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Approving…';
+
+        try {
+            const resp = await fetch(`/admin/approve-card/${currentRequestId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            });
+            const json = await resp.json();
+
+            if (json.ok) {
+                if (currentBadge) currentBadge.remove();
+                closeModal();
+                // Soft-reload so the row is consistent
+                setTimeout(function () { window.location.reload(); }, 300);
+            } else {
+                alert('Could not approve: ' + (json.error || 'unknown'));
+                approveBtn.disabled = false;
+                deleteBtn.disabled  = false;
+                approveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Approve';
+            }
+        } catch (err) {
+            alert('Network error. Please try again.');
+            approveBtn.disabled = false;
+            deleteBtn.disabled  = false;
+            approveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Approve';
+        }
+    });
+
+    // Delete
+    deleteBtn.addEventListener('click', async function () {
+        if (!currentRequestId) return;
+        if (!confirm('Delete this card request? This cannot be undone.')) return;
+
+        deleteBtn.disabled  = true;
+        approveBtn.disabled = true;
+        deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting…';
+
+        try {
+            const resp = await fetch(`/admin/delete-card/${currentRequestId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            });
+            const json = await resp.json();
+
+            if (json.ok) {
+                if (currentBadge) currentBadge.remove();
+                closeModal();
+                setTimeout(function () { window.location.reload(); }, 300);
+            } else {
+                alert('Could not delete: ' + (json.error || 'unknown'));
+                deleteBtn.disabled  = false;
+                approveBtn.disabled = false;
+                deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete';
+            }
+        } catch (err) {
+            alert('Network error. Please try again.');
+            deleteBtn.disabled  = false;
+            approveBtn.disabled = false;
+            deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete';
+        }
+    });
+
+    // CSRF cookie helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Search
+    window.searchUsers = function (query) {
         const rows = document.querySelectorAll("tbody tr");
         const q = query.toLowerCase().trim();
-
-        rows.forEach(row => {
+        rows.forEach(function (row) {
             const username = row.querySelector("td:first-child strong");
             if (username) {
                 const match = username.textContent.toLowerCase().includes(q);
                 row.style.display = match ? "" : "none";
             }
         });
-    }
+    };
+})();
 </script>
+
 {% endblock %}

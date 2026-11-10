@@ -1,33 +1,441 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}
-<title>Manage Cards | First National</title>
-{% endblock %}
+{% block title %}<title>Manage Cards | First National</title>{% endblock %}
 {% block content %}
-        <main class="main-content">
-            <div class="top-bar">
-                <h3>Add Card</h3>
-            </div>
 
-            <!-- Centered Plus Box Container -->
-            <div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
-            <form action="" method="get" style="display: inline;">
-                <button name="add_card" type="submit" class="add-box" style="
-                    text-decoration: none;
-                    width: 200px;
-                    height: 200px;
-                    border: 2px dashed var(--border-color);
-                    border-radius: 12px;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    transition: all 0.3s ease;
-                    color: var(--text-secondary);
-                    background: transparent;
-                ">
-                    <i class="fa-solid fa-plus" style="font-size: 3.5rem;"></i>
-                </button>
-            </form>
+<style>
+/* ── Base (light mode) ── */
+.add-box:hover {
+    border-color: var(--brand-primary, #0f2042);
+    color: var(--brand-primary, #0f2042);
+    background: rgba(15, 32, 66, 0.04);
+}
+
+/* Modal overlay — same in both modes */
+.modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 1rem;
+    backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+
+/* Modal card — inherits theme */
+.modal-card {
+    background: var(--surface-color, #ffffff);
+    color: var(--text-primary, #0f172a);
+    width: 100%; max-width: 480px;
+    border-radius: 12px; padding: 1.5rem;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-color, #e2e8f0);
+    animation: modalIn 0.25s ease-out;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-card h3 {
+    margin-bottom: 1rem;
+    color: var(--text-primary, #0f172a);
+}
+
+/* Form controls — inherit theme */
+.modal-card .form-control,
+.modal-card input.form-control,
+.modal-card select.form-control,
+.modal-card textarea.form-control {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.9rem;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: var(--input-bg, transparent);
+    color: var(--text-primary, #0f172a);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.modal-card .form-control:focus {
+    outline: none;
+    border-color: var(--brand-primary, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+.modal-card .form-control::placeholder {
+    color: var(--text-secondary, #94a3b8);
+}
+
+/* Labels */
+.modal-card label {
+    font-size: 0.85rem;
+    color: var(--text-secondary, #64748b);
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+}
+
+/* Validation errors */
+.modal-card .errorlist {
+    list-style: none; padding: 0; margin: -0.5rem 0 0.75rem;
+    font-size: 0.8rem; color: #dc2626;
+}
+
+/* Action buttons */
+.modal-actions {
+    display: flex; gap: 10px; justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+/* Pending note */
+.pending-note {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    border: 1px solid #fed7aa;
+}
+
+/* ── Status screen (light) ── */
+.card-status { text-align: left; }
+.card-status .status-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #ecfdf5; color: #059669;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1rem;
+}
+.card-status h3 {
+    text-align: center; margin-bottom: 0.25rem;
+    color: var(--text-primary, #0f172a);
+}
+.card-status .status-sub {
+    text-align: center; color: var(--text-secondary, #64748b);
+    font-size: 0.9rem; margin-bottom: 1.25rem;
+}
+.status-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.5rem 0; font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color, #f1f5f9);
+}
+.status-row:last-of-type { border-bottom: none; }
+.status-label { color: var(--text-secondary, #64748b); }
+.status-value { color: var(--text-primary, #0f172a); font-weight: 500; }
+.status-badge {
+    font-size: 0.75rem; font-weight: 600;
+    padding: 0.2rem 0.7rem; border-radius: 20px;
+    background: #fff7ed; color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+.next-steps {
+    margin: 0 0 1rem 1.25rem; padding: 0;
+    font-size: 0.9rem; line-height: 1.6;
+    color: var(--text-primary, #0f172a);
+}
+.next-steps li { margin-bottom: 0.4rem; }
+.next-steps strong { color: var(--text-primary, #0f172a); }
+.notice {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #92400e;
+    line-height: 1.5;
+}
+.notice i { margin-right: 0.4rem; }
+
+/* ── DARK MODE OVERRIDES ── */
+html.dark .add-box:hover {
+    border-color: #60a5fa;
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.06);
+}
+
+html.dark .modal-card {
+    background: #0a1122;
+    color: #e2e8f0;
+    border-color: #1a2642;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+html.dark .modal-card h3 { color: #ffffff; }
+
+html.dark .modal-card .form-control {
+    background: #0f172a;
+    border-color: #1e293b;
+    color: #e2e8f0;
+}
+html.dark .modal-card .form-control:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+html.dark .modal-card .form-control::placeholder {
+    color: #64748b;
+}
+html.dark .modal-card label { color: #8b9bb4; }
+
+html.dark .pending-note {
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.3);
+}
+
+html.dark .card-status .status-icon {
+    background: rgba(52, 211, 153, 0.12);
+    color: #34d399;
+}
+html.dark .card-status h3 { color: #ffffff; }
+html.dark .card-status .status-sub { color: #8b9bb4; }
+html.dark .status-row { border-bottom-color: #1a2642; }
+html.dark .status-label { color: #8b9bb4; }
+html.dark .status-value { color: #ffffff; }
+html.dark .status-badge {
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.3);
+}
+html.dark .next-steps { color: #cbd5e1; }
+html.dark .next-steps strong { color: #ffffff; }
+html.dark .notice {
+    background: rgba(251, 191, 36, 0.08);
+    border-left-color: #fbbf24;
+    color: #fcd34d;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .modal-card { padding: 1.25rem; border-radius: 10px; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn { width: 100%; }
+}
+</style>
+
+<main class="main-content">
+    <div class="top-bar"><h3>Add Card</h3></div>
+
+    {% if pending %}
+        <p class="pending-note">
+            You already have a pending card request. We'll email you once it's reviewed.
+        </p>
+    {% endif %}
+
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+        <button type="button" id="open-card-modal" class="add-box" style="
+            width: 200px; height: 200px;
+            border: 2px dashed var(--border-color, #cbd5e1);
+            border-radius: 12px;
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.3s ease;
+            color: var(--text-secondary, #64748b);
+            background: transparent;
+            cursor: pointer;">
+            <i class="fa-solid fa-plus" style="font-size: 3.5rem;"></i>
+        </button>
+    </div>
+
+    {% if requests %}
+    <h3 class="mt-2 mb-1">Your Card Requests</h3>
+    <div class="card" style="padding: 0;">
+        <ul style="list-style: none;">
+            {% for r in requests %}
+            <li style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+                       display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p style="font-weight: 500;">{{ r.get_card_type_display }} — {{ r.full_name }}</p>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                        {{ r.created_at|date:"M d, Y - h:i A" }}
+                    </p>
+                </div>
+                <span style="font-size: 0.8rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 20px;
+                    {% if r.status == 'pending' %}background:#fff7ed;color:#c2410c;
+                    {% elif r.status == 'approved' %}background:#ecfdf5;color:#059669;
+                    {% else %}background:#fef2f2;color:#dc2626;{% endif %}">
+                    {{ r.get_status_display }}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="card-modal">
+    <div class="modal-card" id="card-modal-body">
+        <h3>Request a Card</h3>
+        <form id="card-form" method="post" action="{% url 'app:cards' %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <label>Full name on card</label>
+            {{ form.full_name }}{{ form.full_name.errors }}
+
+            <label>Card type</label>
+            {{ form.card_type }}{{ form.card_type.errors }}
+
+            <label>Phone</label>
+            {{ form.phone }}{{ form.phone.errors }}
+
+            <label>Billing address</label>
+            {{ form.address }}{{ form.address.errors }}
+
+            <label>Reason (optional)</label>
+            {{ form.reason }}{{ form.reason.errors }}
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" id="close-card-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="submit-card-btn">Submit Request</button>
             </div>
-        </main>
+        </form>
+    </div>
+</div>
+
+<!-- Hidden status template — cloned into modal on success -->
+<template id="card-status-template">
+    <div class="card-status">
+        <div class="status-icon">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <h3>Application Submitted</h3>
+        <p class="status-sub">Your card request is now being reviewed.</p>
+
+        <div class="status-row">
+            <span class="status-label">Status</span>
+            <span class="status-badge">Pending</span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">Submitted</span>
+            <span class="status-value" data-field="submitted"></span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">Card Type</span>
+            <span class="status-value" data-field="card_type"></span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">Reference</span>
+            <span class="status-value" style="font-family: monospace; font-size: 0.85rem;" data-field="reference"></span>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.25rem 0;">
+
+        <h4 style="margin-bottom: 0.75rem;">What Happens Next</h4>
+        <ol class="next-steps">
+            <li>Your application will undergo <strong>bank verification</strong>.</li>
+            <li>First National will contact you if additional documentation is needed.</li>
+            <li>You will receive an <strong>email notification</strong> once your application is approved or rejected.</li>
+            <li>If approved, your card will be issued according to the bank's procedure.</li>
+        </ol>
+
+        <div class="notice">
+            <i class="fa-solid fa-circle-info"></i>
+            Submission does not guarantee approval. All requests are subject to verification and bank policy.
+        </div>
+
+        <div class="modal-actions" style="margin-top: 1.25rem;">
+            <button type="button" class="btn btn-primary" id="close-card-status">Got it</button>
+        </div>
+    </div>
+</template>
+
+<script>
+(function () {
+    const modal     = document.getElementById('card-modal');
+    const modalBody = document.getElementById('card-modal-body');
+    const openBtn   = document.getElementById('open-card-modal');
+    const statusTpl = document.getElementById('card-status-template');
+
+    const originalFormHtml = modalBody.innerHTML;
+
+    function openModal()  { modal.classList.add('open'); }
+    function closeModal() { modal.classList.remove('open'); }
+
+    function resetModal() {
+        modalBody.innerHTML = originalFormHtml;
+        bindForm();
+    }
+
+    function showStatus(data) {
+        modalBody.innerHTML = '';
+        const node = statusTpl.content.cloneNode(true);
+
+        const submitted = node.querySelector('[data-field="submitted"]');
+        const cardType  = node.querySelector('[data-field="card_type"]');
+        const reference = node.querySelector('[data-field="reference"]');
+
+        if (submitted) submitted.textContent = data.submitted || '';
+        if (cardType)  cardType.textContent  = data.card_type || '';
+        if (reference) reference.textContent = data.reference || '';
+
+        modalBody.appendChild(node);
+        bindForm();
+    }
+
+    function bindForm() {
+        const form     = modalBody.querySelector('#card-form');
+        const closeBtn = modalBody.querySelector('#close-card-modal');
+        const statusX  = modalBody.querySelector('#close-card-status');
+
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (statusX)  statusX.addEventListener('click', function () {
+            closeModal();
+            resetModal();
+        });
+        if (form) form.addEventListener('submit', onSubmit);
+    }
+
+    async function onSubmit(e) {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const btn  = form.querySelector('#submit-card-btn');
+        const originalLabel = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Submitting…'; }
+
+        try {
+            const data = new FormData(form);
+            const resp = await fetch(form.action, {
+                method: 'POST',
+                body: data,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+
+            const json = await resp.json();
+
+            if (json.ok && json.card) {
+                showStatus(json.card);
+                setTimeout(function () { window.location.reload(); }, 8000);
+            } else if (json.ok && json.html) {
+                modalBody.innerHTML = json.html;
+                bindForm();
+            } else if (json.html) {
+                modalBody.innerHTML = json.html;
+                bindForm();
+            }
+        } catch (err) {
+            if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
+            alert('Something went wrong. Please try again.');
+        }
+    }
+
+    openBtn.addEventListener('click', function () {
+        if (!modalBody.querySelector('#card-form')) resetModal();
+        openModal();
+    });
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            closeModal();
+            if (!modalBody.querySelector('#card-form')) resetModal();
+        }
+    });
+
+    bindForm();
+})();
+</script>
+
 {% endblock %}

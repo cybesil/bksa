@@ -27,3 +27,18 @@ class AccountProfileForm(ModelForm):
     class Meta:
         model = Account
         fields = ['dob', 'address', 'nok_name', 'nok_contact']
+
+
+
+
+class CardRequestForm(ModelForm):
+    class Meta:
+        model = CardRequest
+        fields = ['full_name', 'card_type', 'phone', 'address', 'reason']
+        widgets = {
+            'full_name': TextInput(attrs={'class': 'form-control', 'placeholder': 'Full name on card'}),
+            'card_type': Select(attrs={'class': 'form-control'}),
+            'phone':     TextInput(attrs={'class': 'form-control', 'placeholder': '+234...'}),
+            'address':   Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Billing address'}),
+            'reason':    Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Optional note'}),
+        }

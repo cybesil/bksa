@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Card Request - First National</title>
+    <style>
+        body {
+            margin: 0; padding: 0; width: 100% !important;
+            background-color: #050505;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased; color: #e2e8f0;
+        }
+        table { border-collapse: collapse; }
+        img { border: 0; outline: none; text-decoration: none; }
+        .text-white { color: #ffffff !important; }
+        .text-muted { color: #8b9bb4 !important; }
+        .text-accent { color: #60a5fa !important; }
+        .text-warning { color: #fbbf24 !important; }
+        @media screen and (max-width: 600px) {
+            .email-container { width: 100% !important; padding: 15px !important; border-radius: 0 !important; border: none !important; }
+            .content-padding { padding: 2rem 1.5rem !important; }
+            .details-table td { display: block; width: 100%; box-sizing: border-box; }
+            .details-label { padding-bottom: 4px !important; }
+            .details-value { padding-bottom: 16px !important; }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 40px 0; background-color: #050505;">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" width="100%">
+        <tr>
+            <td align="center" style="padding: 0 10px;">
+                <table class="email-container" role="presentation" cellspacing="0" cellpadding="0" border="0" width="550" style="background-color: #0a1122; border: 1px solid #1a2642; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.4);">
+                    <tr>
+                        <td class="content-padding" style="padding: 3.5rem 3rem;">
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td align="center" style="padding-bottom: 2.5rem; border-bottom: 1px solid #1a2642;">
+                                        <span class="text-white" style="font-family: 'Georgia', serif; font-size: 1.25rem; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">First National — Admin</span>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin-top: 2.5rem;">
+                                <tr>
+                                    <td align="left" style="padding-bottom: 1rem;">
+                                        <h1 class="text-white" style="margin: 0; font-family: 'Georgia', serif; font-size: 1.5rem; font-weight: 500; line-height: 1.3;">New Card Request</h1>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="left" style="padding-bottom: 2.5rem;">
+                                        <p class="text-muted" style="margin: 0; font-size: 0.95rem; line-height: 1.6;">
+                                            A new card request has been submitted and requires review. The applicant details are provided below.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #0f172a; border-radius: 6px; border: 1px solid #1e293b;">
+                                <tr>
+                                    <td style="padding: 2rem;">
+                                        <table class="details-table" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                            <tr>
+                                                <td class="details-label" width="40%" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Status</td>
+                                                <td class="details-value text-warning" width="60%" style="padding-bottom: 12px; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Pending Review</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="details-label" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">User</td>
+                                                <td class="details-value text-white" style="padding-bottom: 12px; font-size: 0.95rem; font-weight: 600;">{{ username }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="details-label" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Email</td>
+                                                <td class="details-value text-accent" style="padding-bottom: 12px; font-size: 0.9rem; font-family: monospace; font-weight: 600;">{{ email }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" style="padding-bottom: 12px;"><div style="border-top: 1px dashed #1e293b; width: 100%;"></div></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="details-label" style="padding-top: 4px; padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Name on Card</td>
+                                                <td class="details-value text-white" style="padding-top: 4px; padding-bottom: 12px; font-size: 0.95rem; font-weight: 600;">{{ full_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="details-label" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Card Type</td>
+                                                <td class="details-value text-white" style="padding-bottom: 12px; font-size: 0.95rem; font-weight: 600;">{{ card_type }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="details-label" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Phone</td>
+                                                <td class="details-value text-white" style="padding-bottom: 12px; font-size: 0.95rem; font-family: monospace; font-weight: 600;">{{ phone }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="details-label" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Billing Address</td>
+                                                <td class="details-value text-white" style="padding-bottom: 12px; font-size: 0.9rem; font-weight: 500; line-height: 1.5;">{{ address }}</td>
+                                            </tr>
+                                            {% if reason %}
+                                            <tr>
+                                                <td class="details-label" style="padding-bottom: 12px; font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Reason</td>
+                                                <td class="details-value text-muted" style="padding-bottom: 12px; font-size: 0.9rem; font-weight: 500; line-height: 1.5;">{{ reason }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            <tr>
+                                                <td class="details-label" style="font-size: 0.85rem; color: #8b9bb4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Submitted</td>
+                                                <td class="details-value text-white" style="font-size: 0.95rem; font-weight: 600;">{{ time|date:"M d, Y — H:i" }} UTC</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin-top: 1.5rem; background-color: #0f172a; border-radius: 6px; border: 1px solid #1e293b; border-left: 3px solid #fbbf24;">
+                                <tr>
+                                    <td style="padding: 1.25rem 1.5rem;">
+                                        <p class="text-muted" style="margin: 0; font-size: 0.9rem; line-height: 1.6;">
+                                            <strong class="text-white" style="font-weight: 600;">Action Required:</strong> Review this request in the admin panel and approve or reject it.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin-top: 2rem;">
+                                <tr>
+                                    <td align="center">
+                                        <a href="{{ admin_url }}" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 0.85rem 2rem; border-radius: 6px; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.5px;">Review Request</a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin-top: 2.5rem;">
+                                <tr>
+                                    <td style="border-top: 1px solid #1a2642; padding-top: 2rem;">
+                                        <p style="margin: 0; font-size: 0.75rem; color: #475569; line-height: 1.6; letter-spacing: 0.2px; text-align: justify;">
+                                            This is an automated administrative notification. Please do not reply directly to this message. Equal Housing Lender. Member FDIC.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

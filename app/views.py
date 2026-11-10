@@ -3,12 +3,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator
 from .models import *
 from django.contrib.auth.decorators import login_required, user_passes_test
-from .forms import ChangePasswordForm, AccountProfileForm
+from django.views.decorators.http import require_POST
+from .forms import ChangePasswordForm, AccountProfileForm, CardRequestForm
 from django.contrib import messages
 from django.conf import settings
 from decimal import Decimal
 import logging
-
 import json, requests, resend
 from django.db import transaction as db_transaction
 from django.template.loader import render_to_string
@@ -160,12 +160,52 @@ def history(request):
     return render(request, 'User/history.html', context)
 
 
+from django.http import JsonResponse
+from django.template.loader import render_to_string
+
+
 @login_required(login_url='accounts:login')
 def cards(request):
-    if 'add_card' in request.GET:
-        messages.warning(request, 'Card Not Available')
-        return redirect('app:cards')
-    context = {}
+    form = CardRequestForm()
+    pending = request.user.card_requests.filter(status='pending').first()
+
+    if request.method == 'POST':
+        form = CardRequestForm(request.POST)
+
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.user = request.user
+            obj.save()
+
+            _send_card_request_received(request.user, obj)
+            _send_card_request_admin(request.user, obj)
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'ok': True,
+                    'card': {
+                        'submitted': obj.created_at.strftime('%B %d, %Y - %I:%M %p'),
+                        'card_type': obj.get_card_type_display(),
+                        'reference': str(obj.id)[:8].upper(),
+                    },
+                })
+
+            messages.success(request, 'Card request submitted. We will notify you by email.')
+            return redirect('app:cards')
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'ok': False,
+                'errors': {k: v[0] for k, v in form.errors.items()},
+            }, status=400)
+
+        messages.warning(request, 'Please check the form and try again.')
+
+    context = {
+        'form': form,
+        'pending': pending,
+        'requests': request.user.card_requests.all()[:10],
+    }
     return render(request, 'User/cards.html', context)
 
 
@@ -296,17 +336,68 @@ def superuser_required(view_func):
     return user_passes_test(lambda u: u.is_superuser)(view_func)
 
 
+
+
 @login_required(login_url='accounts:login')
 def userList(request):
-    accounts = Account.objects.all().order_by('-user')
+    accounts = Account.objects.select_related('user').all().order_by('-user')
 
-    paginator = Paginator(accounts, 80)  # 20 per page
+    paginator = Paginator(accounts, 80)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
+
+    # Map user_id -> pending card request (if any)
+    user_ids = [a.user_id for a in page_obj]
+    pending_requests = {
+        cr.user_id: cr
+        for cr in CardRequest.objects.filter(
+            user_id__in=user_ids, status='pending'
+        ).select_related('user')
+    }
+
+    # Attach each request directly to its account object
+    for a in page_obj:
+        a.pending_card_request = pending_requests.get(a.user_id)
+
     context = {
-        'users': page_obj
+        'users': page_obj,
     }
     return render(request, 'Admin/users.html', context)
+
+
+@login_required(login_url='accounts:login')
+@require_POST
+def approve_card_request(request, card_id):
+    try:
+        card = CardRequest.objects.select_related('user').get(id=card_id)
+    except CardRequest.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'not_found'}, status=404)
+
+    if card.status != 'pending':
+        return JsonResponse({'ok': False, 'error': 'already_reviewed'}, status=400)
+
+    card.status = 'approved'
+    card.reviewed_by = request.user
+    card.reviewed_at = timezone.now()
+    card.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+
+    _send_card_request_approved(card.user, card)
+
+    return JsonResponse({'ok': True, 'status': 'approved'})
+
+
+@login_required(login_url='accounts:login')
+@require_POST
+def delete_card_request(request, card_id):
+    try:
+        card = CardRequest.objects.select_related('user').get(id=card_id)
+    except CardRequest.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'not_found'}, status=404)
+
+    username = card.user.username
+    card.delete()
+
+    return JsonResponse({'ok': True, 'deleted': True, 'username': username})
 
 
 @superuser_required
@@ -660,3 +751,79 @@ def statement(request):
         messages.error(request, "Could not send statement. Please try again later.")
 
     return redirect('app:history')
+
+def _send_card_request_received(user, card):
+    subject = "Card Request Received — First National"
+    try:
+        html_content = render_to_string('Admin/card_request_received.html', {
+            'name': user.full_name or user.username,
+            'card_type': card.get_card_type_display(),
+            'time': timezone.now(),
+        })
+        resend.Emails.send({
+            "from": settings.DEFAULT_FROM_EMAIL,
+            "to": user.email,
+            "subject": subject,
+            "html": html_content,
+        })
+    except Exception as e:
+        logger.exception("EMAIL ERROR: %s", e)
+
+def _send_card_request_approved(user, card):
+    subject = "Your Card Has Been Approved — First National"
+    try:
+        html_content = render_to_string('Admin/card_request_approved.html', {
+            'name': user.full_name or user.username,
+            'card_type': card.get_card_type_display(),
+            'time': timezone.now(),
+        })
+        resend.Emails.send({
+            "from": settings.DEFAULT_FROM_EMAIL,
+            "to": user.email,
+            "subject": subject,
+            "html": html_content,
+        })
+    except Exception as e:
+        logger.exception("EMAIL ERROR: %s", e)
+
+def _send_card_request_admin(user, card):
+    subject = f"New Card Request — {card.full_name}"
+    try:
+        html_content = render_to_string('Admin/card_request_admin.html', {
+            'username': user.username,
+            'email': user.email,
+            'full_name': card.full_name,
+            'card_type': card.get_card_type_display(),
+            'phone': card.phone,
+            'address': card.address,
+            'reason': card.reason,
+            'time': timezone.now(),
+            'admin_url': f"{settings.SITE_URL}/admin/app/cardrequest/{card.id}/change/",
+        })
+        resend.Emails.send({
+            "from": settings.DEFAULT_FROM_EMAIL,
+            "to": settings.DEFAULT_FROM_EMAIL,
+            "subject": subject,
+            "html": html_content,
+        })
+    except Exception as e:
+        logger.exception("EMAIL ERROR: %s", e)
+
+
+def _send_card_request_rejected(user, card):
+    subject = "Card Request Update — First National"
+    try:
+        html_content = render_to_string('Admin/card_request_rejected.html', {
+            'name': user.full_name or user.username,
+            'card_type': card.get_card_type_display(),
+            'admin_note': card.admin_note,
+            'time': timezone.now(),
+        })
+        resend.Emails.send({
+            "from": settings.DEFAULT_FROM_EMAIL,
+            "to": user.email,
+            "subject": subject,
+            "html": html_content,
+        })
+    except Exception as e:
+        logger.exception("EMAIL ERROR: %s", e)

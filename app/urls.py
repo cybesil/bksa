@@ -29,4 +29,6 @@ urlpatterns = [
     path('kyc/', upgrade_tier, name='upgrade_tier'),
     path('account-data/', profile, name='profile'),
     path('facial_verification/',liveness_check, name='liveness_check'),
+    path('admin/approve-card/<uuid:card_id>/', approve_card_request, name='approve_card_request'),
+    path('admin/delete-card/<uuid:card_id>/', delete_card_request, name='delete_card_request'),
 ]
